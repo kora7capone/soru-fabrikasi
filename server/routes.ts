@@ -5,13 +5,8 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { GoogleGenAI, Modality } from "@google/genai";
 
-// Initialize Gemini AI
 const ai = new GoogleGenAI({
-  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
-  httpOptions: {
-    apiVersion: "",
-    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
-  },
+  apiKey: process.env.GEMINI_API_KEY || process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
 });
 
 function buildImagePrompt(subject: string, topic: string, questionText: string): string | null {
