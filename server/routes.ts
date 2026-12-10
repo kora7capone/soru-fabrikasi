@@ -537,7 +537,7 @@ BÖLÜMLER (konuya göre uyarla):
 6. Sınav Odaklı Hatırlatmalar`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image"
+        model: "gemini-2.5-flash-image",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
 
