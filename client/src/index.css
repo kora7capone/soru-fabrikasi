@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+
+  /* Clean Educational Palette - Trustworthy Blue & Energetic Orange */
+  --background: 210 20% 98%;
+  --foreground: 222 47% 11%;
+
+  --primary: 48 100% 50%;
+  --primary-foreground: 0 0% 0%;
+
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+
+  --accent: 32 95% 60%; /* Orange for highlights/energy */
+  --accent-foreground: 222 47% 11%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 221 83% 53%;
+
+  --radius: 1rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight text-slate-900;
+  }
+}
+
+/* Custom Markdown Styles */
+.prose h1, .prose h2, .prose h3 {
+  font-family: var(--font-display);
+  @apply text-primary font-bold mt-6 mb-4;
+}
+
+.prose p {
+  @apply mb-4 leading-relaxed text-slate-700;
+}
+
+.prose ul {
+  @apply list-disc list-outside ml-6 mb-4 space-y-2;
+}
+
+.prose ol {
+  @apply list-decimal list-outside ml-6 mb-4 space-y-2;
+}
+
+.prose strong {
+  @apply font-bold text-slate-900;
+}
+
+.prose li {
+  @apply pl-1;
+}
