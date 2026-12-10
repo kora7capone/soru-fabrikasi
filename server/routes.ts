@@ -330,7 +330,7 @@ E) 60
 [CEVAP: B] [ÇÖZÜM: 5² + 12² = 25 + 144 = 169 = 13², bu dik üçgendir. Alan = (5 × 12)/2 = 30 cm²]`;
 
       const questionResponse = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ role: "user", parts: [{ text: questionPrompt }] }],
       });
 
@@ -413,7 +413,7 @@ E) 60
             if (!imagePrompt) return;
 
             const imageResponse = await ai.models.generateContent({
-              model: "gemini-2.5-flash-image",
+             model: "gemini-3.5-flash-lite",
               contents: [{ role: "user", parts: [{ text: imagePrompt }] }],
               config: { responseModalities: [Modality.IMAGE] },
             });
@@ -537,7 +537,7 @@ BÖLÜMLER (konuya göre uyarla):
 6. Sınav Odaklı Hatırlatmalar`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.5-flash-image"
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
 
