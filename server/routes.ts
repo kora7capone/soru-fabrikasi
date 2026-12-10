@@ -13,11 +13,9 @@ function buildImagePrompt(subject: string, topic: string, questionText: string):
   const text = questionText;
 
   if (subject === "Matematik") {
-    // Extract vertex labels — NO `i` flag so [A-Z] only matches UPPERCASE letters
-    // Pattern: "ABC üçgen", "ABC ikizkenar üçgen", "ABC dik üçgen" etc.
     const triangleMatch =
-      text.match(/([A-Z]{3})\s+(?:[a-zçğıöşü]+\s+)*üçgen/) ||   // "ABC ... üçgen"
-      text.match(/([A-Z]{3})\s*üçgen/);                            // "ABCüçgen"
+      text.match(/([A-Z]{3})\s+(?:[a-zçğıöşü]+\s+)*üçgen/) ||
+      text.match(/([A-Z]{3})\s*üçgen/);
 
     const quadMatch =
       text.match(/([A-Z]{4})\s+(?:[a-zçğıöşü]+\s+)*(paralelkenar|dörtgen|dikdörtgen|kare|yamuk)/) ||
@@ -25,13 +23,11 @@ function buildImagePrompt(subject: string, topic: string, questionText: string):
 
     const circleMatch = /çember|daire|çap|yarıçap/.test(text);
 
-    // Extract measurements — only uppercase letter pairs for edge names (no i flag)
     const measurements: string[] = [];
     const edgeMeasures = text.matchAll(/\|([A-Z]{2})\|\s*=\s*([\d.,√]+\s*(?:cm|m)?)/g);
     for (const m of edgeMeasures) {
       measurements.push(`${m[1]} = ${m[2]}`);
     }
-    // Extract angles from patterns like m(BAC) = 70° or m(A) = 45°
     const angleMeasures = text.matchAll(/m\(([A-Z]{1,3})\)\s*=\s*(\d+°?)/g);
     for (const m of angleMeasures) {
       measurements.push(`angle ${m[1]} = ${m[2]}`);
@@ -50,20 +46,16 @@ function buildImagePrompt(subject: string, topic: string, questionText: string):
         return m ? m[1] : B;
       })() : null;
 
-      // Detect additional points defined ON the triangle's edges
-      // Patterns: "D noktası [AB] üzerinde", "D [AB] üzerinde", "D, AB üzerinde"
       const onEdgeLines: string[] = [];
       const onEdgeRe = /([A-Z])\s+noktası\s+\[?([A-Z]{2})\]?\s+üzerinde/g;
       for (const m of text.matchAll(onEdgeRe)) {
         onEdgeLines.push(`Point ${m[1]} lies on edge ${m[2]} (mark it with a dot and label "${m[1]}")`);
       }
-      // Also match "[DE] // [BC]" style parallel line info
       const parallelLines: string[] = [];
       const parallelRe = /\[?([A-Z]{2})\]?\s*\/\/\s*\[?([A-Z]{2})\]?/g;
       for (const m of text.matchAll(parallelRe)) {
         parallelLines.push(`Draw segment ${m[1]} parallel to ${m[2]}`);
       }
-      // Collect all unique uppercase single letters mentioned in edge/point notation
       const allPoints = new Set<string>([A, B, C]);
       for (const m of text.matchAll(/\|([A-Z])\||\|([A-Z]{2})\||([A-Z])\s+noktası|\[([A-Z]{2})\]/g)) {
         const match = m[1] || m[3];
@@ -71,7 +63,6 @@ function buildImagePrompt(subject: string, topic: string, questionText: string):
         if (match) allPoints.add(match);
         if (pair) { allPoints.add(pair[0]); allPoints.add(pair[1]); }
       }
-      // Extra points beyond A, B, C
       const extraPoints = [...allPoints].filter(p => ![A, B, C].includes(p));
 
       const extraStr = extraPoints.length > 0
@@ -121,7 +112,6 @@ EXACT REQUIREMENTS:
 - Do NOT add any extra elements not mentioned above`;
     }
 
-    // Generic math — no diagram needed for purely algebraic questions
     const hasShape = /üçgen|kare|dikdörtgen|paralelkenar|daire|çember|koordinat|grafik|vektör/.test(text);
     if (!hasShape) return null;
 
@@ -218,13 +208,11 @@ export async function registerRoutes(
     try {
       const input = api.questions.generate.input.parse(req.body);
       
-      // Determine curriculum based on grade
       const isMaarif = ["9", "10"].includes(input.grade);
       const curriculumNote = isMaarif 
         ? "(MEB 2025-2026 Maarif Model Müfredatı kullan)"
         : "(MEB 2025-2026 Standart Ulusal Müfredatı kullan)";
       
-      // Difficulty level mapping
       const difficultyMap: Record<string, string> = {
         easy: "KOLAY (temel kavramları ölçen, doğrudan formül veya tanım uygulaması)",
         medium: "ORTA (birden fazla adım gerektiren, kavramları birleştiren)",
@@ -232,7 +220,6 @@ export async function registerRoutes(
       };
       const difficultyLabel = difficultyMap[input.difficulty] || difficultyMap.medium;
 
-      // Subject-specific example questions to guide AI quality
       const subjectExamples: Record<string, string> = {
         "Matematik": `
 GERÇEK TYT/AYT SORU ÖRNEKLERİ - Bu kalitede sorular üret:
@@ -294,7 +281,6 @@ E) 32
 
       const examExamples = subjectExamples[input.subject] || "";
 
-      // Generate questions
       const questionPrompt = `Sen Türkiye'deki TYT/AYT sınavlarına hazırlık yapan ${input.grade}. sınıf öğrencileri için soru yazan deneyimli bir Türk eğitimcisisin. ${input.subject} dersi "${input.topic}" konusundan ${input.count} adet gerçekçi, sınav kalitesinde 5 şıklı soru üret. ${curriculumNote}
 
 ZORLUK SEVİYESİ: ${difficultyLabel}
@@ -336,7 +322,6 @@ E) 60
 
       const questionFullText = questionResponse.candidates?.[0]?.content?.parts?.[0]?.text || "Soru üretilemedi.";
 
-      // Parse questions - split by question numbers at the start of a line
       const questionBlocks = questionFullText.trim().split(/\n(?=\d+\.\s)/);
       const questions: Array<{ number: number; text: string; options: string[]; imageUrl?: string; answer?: string; solution?: string }> = [];
 
@@ -349,7 +334,6 @@ E) 60
         
         const number = parseInt(numberMatch[1]);
         
-        // Step 1: Extract Answer and Solution tags
         let answer = "";
         let solution = "";
         const ansMatch = block.match(/\[CEVAP:\s*([A-E])\]/i);
@@ -357,15 +341,13 @@ E) 60
         if (ansMatch) answer = ansMatch[1].toUpperCase();
         if (solMatch) solution = solMatch[1].trim();
 
-        // Step 2: Strip markdown formatting and tags from block
         let cleanBlock = block
           .replace(/\[CEVAP:\s*[A-E]\]/gi, "")
           .replace(/\[ÇÖZÜM:[\s\S]*?\]/gi, "")
-          .replace(/\*\*/g, "")   // remove bold markdown
-          .replace(/\*/g, "")     // remove italic markdown
+          .replace(/\*\*/g, "")
+          .replace(/\*/g, "")
           .trim();
 
-        // Step 3: Find where options start (first A) at start of a line)
         const optionsStartMatch = cleanBlock.match(/\n\s*A\s*[\)\.]\s*/);
         let questionBody = cleanBlock;
         let optionsSection = "";
@@ -375,7 +357,6 @@ E) 60
           optionsSection = cleanBlock.substring(optionsStartMatch.index).trim();
         }
 
-        // Step 4: Extract options from options section only
         const options: string[] = [];
         const optionRegex = /^\s*([A-E])\s*[\)\.]\s*(.+)$/gm;
         let optionMatch;
@@ -383,7 +364,6 @@ E) 60
           options.push(`${optionMatch[1]}) ${optionMatch[2].trim()}`);
         }
 
-        // Step 5: Clean question body
         let displayText = questionBody
           .replace(/^\d+\.\s*/, "")
           .trim();
@@ -402,7 +382,6 @@ E) 60
         if (questions.length >= parseInt(input.count)) break;
       }
 
-      // Smart image generation — only for questions that benefit from a diagram
       const imageSubjects = ["Matematik", "Fizik", "Biyoloji", "Kimya", "Coğrafya"];
       const shouldGenerateImages = imageSubjects.includes(input.subject);
 
@@ -413,7 +392,7 @@ E) 60
             if (!imagePrompt) return;
 
             const imageResponse = await ai.models.generateContent({
-             model: "gemini-3.5-flash-lite",
+              model: "gemini-2.5-flash-image",
               contents: [{ role: "user", parts: [{ text: imagePrompt }] }],
               config: { responseModalities: [Modality.IMAGE] },
             });
@@ -442,7 +421,6 @@ E) 60
     }
   });
 
-  // YouTube video search for Konu Anlatımı
   app.post(api.topic.youtube.path, async (req, res) => {
     try {
       const input = api.topic.youtube.input.parse(req.body);
@@ -456,15 +434,13 @@ E) 60
       let url: string;
 
       if (searchType === "general") {
-        // Genel arama — başka kanallar, Türkçe lise eğitim içeriği
         const query = encodeURIComponent(`${grade}. sınıf ${subject} ${topic} konu anlatımı`);
         url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${query}&type=video&maxResults=8&key=${apiKey}&relevanceLanguage=tr&order=relevance&videoCategoryId=27`;
       } else {
-        // Kanal bazlı arama — Tonguç kanalı (12. sınıf yok)
         const channelMap: Record<string, string> = {
-          "9":  "UCnMkrwpqeeUdULISjn-_NGA",  // @tonguc9
-          "10": "UC-5ku9Z61IGy12z8xVeFA6g",  // @tonguc10
-          "11": "UCiuFKj-SmFf8M4m1ybbftCw",  // @tonguc11
+          "9":  "UCnMkrwpqeeUdULISjn-_NGA",
+          "10": "UC-5ku9Z61IGy12z8xVeFA6g",
+          "11": "UCiuFKj-SmFf8M4m1ybbftCw",
         };
         if (!channelMap[grade]) {
           return res.json({ videos: [] });
@@ -500,7 +476,6 @@ E) 60
     }
   });
 
-  // AI-generated lesson notes for Konu Anlatımı
   app.post(api.topic.notes.path, async (req, res) => {
     try {
       const input = api.topic.notes.input.parse(req.body);
@@ -537,7 +512,7 @@ BÖLÜMLER (konuya göre uyarla):
 6. Sınav Odaklı Hatırlatmalar`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image",
+        model: "gemini-3.5-flash-lite",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
 
