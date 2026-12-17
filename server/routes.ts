@@ -324,9 +324,6 @@ C) 36
 D) 40
 E) 60
 [CEVAP: B] [ÇÖZÜM: $5^2 + 12^2 = 25 + 144 = 169 = 13^2$, bu dik üçgendir. $\text{Alan} = \frac{5 \times 12}{2} = 30\text{ cm}^2$]`;
-D) 40
-E) 60
-[CEVAP: B] [ÇÖZÜM: 5² + 12² = 25 + 144 = 169 = 13², bu dik üçgendir. Alan = (5 × 12)/2 = 30 cm²]`;
 
       const questionResponse = await generateWithRetry(() =>
         ai.models.generateContent({
