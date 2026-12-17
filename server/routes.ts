@@ -312,18 +312,18 @@ FORMAT KURALLARI - KESİNLİKLE UYULMASI ZORUNLU:
 - Her soruyu sadece "1." "2." şeklinde numaralandır, satır başında
 - 5 şık olsun: A) B) C) D) E) - HER ŞIK AYRI SATIRDA başlasın
 - Şıkların başına ASLA ** veya * gibi markdown karakteri YAZMA
-- Matematiksel semboller kullan: √ × ÷ ≤ ≥ ≠ π ∞ °
-- Kesirler için: a/b formatı kullan (örn: 3/4, 2/5)
-- Üssü için: ^ kullan (örn: x^2, 10^3)
-- LaTeX, dolar işareti ($) veya \\frac gibi kodlar KESİNLİKLE YAZMA
+- TÜM matematiksel ifadeleri, kesirleri, köklü sayıları, üslü ifadeleri, açıları ve formülleri tek dolar işareti ($...$) içinde geçerli LaTeX formatında yaz (örn: $\frac{\sqrt{6}-\sqrt{2}}{4}$, $\cos(15^\circ)$, $x^2 + 3x - 4 = 0$, $10^{23}$)
 - Şıklardan sonra hemen altına şu etiketi ekle:
   [CEVAP: X] [ÇÖZÜM: adım adım kısa çözüm]
 
 ÖRNEK FORMAT:
-1. ABC üçgeninde |AB| = 5 cm, |BC| = 12 cm ve |AC| = 13 cm ise bu üçgenin alanı kaç cm²'dir?
+1. ABC üçgeninde $|AB| = 5$ cm, $|BC| = 12$ cm ve $|AC| = 13$ cm ise bu üçgenin alanı kaç $\text{cm}^2$'dir?
 A) 24
 B) 30
 C) 36
+D) 40
+E) 60
+[CEVAP: B] [ÇÖZÜM: $5^2 + 12^2 = 25 + 144 = 169 = 13^2$, bu dik üçgendir. $\text{Alan} = \frac{5 \times 12}{2} = 30\text{ cm}^2$]`;
 D) 40
 E) 60
 [CEVAP: B] [ÇÖZÜM: 5² + 12² = 25 + 144 = 169 = 13², bu dik üçgendir. Alan = (5 × 12)/2 = 30 cm²]`;
