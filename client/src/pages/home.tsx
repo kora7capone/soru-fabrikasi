@@ -861,17 +861,18 @@ export default function Home() {
                     </div>
                   )}
 
-                  <div className="prose prose-invert prose-lg max-w-none mb-8">
+                  <div className="prose prose-invert prose-lg max-w-none mb-8 text-white prose-p:text-white prose-strong:text-white">
                     <ReactMarkdown
                       components={{
                         p: ({ node, ...props }) => (
                           <p
-                            className="text-zinc-200 leading-relaxed font-medium mb-4"
+                            className="text-white leading-relaxed font-medium mb-4"
+                            style={{ color: "#ffffff" }}
                             {...props}
                           />
                         ),
                         strong: ({ node, ...props }) => (
-                          <strong className="font-bold text-white" {...props} />
+                          <strong className="font-bold text-white" style={{ color: "#ffffff" }} {...props} />
                         ),
                       }}
                     >
