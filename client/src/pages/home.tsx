@@ -230,10 +230,22 @@ export default function Home() {
     setShowResult(true);
   };
 
+  // Bir önceki soruya gitme fonksiyonu
+  const handlePrev = () => {
+    if (currentQuestionIndex > 0) {
+      const prevIndex = currentQuestionIndex - 1;
+      setCurrentQuestionIndex(prevIndex);
+      const prevQuestion = questions[prevIndex];
+      setShowResult(!!userAnswers[prevQuestion.number]);
+    }
+  };
+
   const handleNext = () => {
     if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-      setShowResult(false);
+      const nextIndex = currentQuestionIndex + 1;
+      setCurrentQuestionIndex(nextIndex);
+      const nextQuestion = questions[nextIndex];
+      setShowResult(!!userAnswers[nextQuestion.number]);
     } else {
       setIsQuizFinished(true);
     }
@@ -939,13 +951,13 @@ export default function Home() {
                   </div>
 
                   <AnimatePresence>
-                    {showResult && (
+                    {(showResult || !!userAnswers[currentQuestion.number]) && (
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mt-8 p-6 rounded-2xl bg-zinc-800/50 border border-zinc-700"
                       >
-                        <div className="flex items-start gap-4 mb-4">
+                        <div className="flex items-start gap-4">
                           <div
                             className={`p-2 rounded-full ${userAnswers[currentQuestion.number] === currentQuestion.answer ? "bg-green-500/20" : "bg-red-500/20"}`}
                           >
@@ -968,18 +980,31 @@ export default function Home() {
                             </p>
                           </div>
                         </div>
-                        <Button
-                          onClick={handleNext}
-                          className="w-full h-12 bg-primary hover:bg-primary/90 text-black font-bold rounded-xl"
-                        >
-                          {currentQuestionIndex === questions.length - 1
-                            ? "Testi Bitir"
-                            : "Sonraki Soru"}
-                          <ChevronRight className="ml-2 w-5 h-5" />
-                        </Button>
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {/* İleri / Geri Navigasyon Butonları */}
+                  <div className="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-zinc-800">
+                    <Button
+                      onClick={handlePrev}
+                      disabled={currentQuestionIndex === 0}
+                      variant="outline"
+                      className="flex-1 h-12 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 hover:text-white disabled:opacity-40 font-bold rounded-xl"
+                    >
+                      <ChevronRight className="mr-2 w-5 h-5 rotate-180" />
+                      Geri
+                    </Button>
+                    <Button
+                      onClick={handleNext}
+                      className="flex-1 h-12 bg-primary hover:bg-primary/90 text-black font-bold rounded-xl"
+                    >
+                      {currentQuestionIndex === questions.length - 1
+                        ? "Testi Bitir"
+                        : "İleri"}
+                      <ChevronRight className="ml-2 w-5 h-5" />
+                    </Button>
+                  </div>
                 </CardCustom>
               </motion.div>
             </AnimatePresence>
