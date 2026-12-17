@@ -9,6 +9,19 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY || process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
 });
 
+// Gemini anlık yoğunluk/hata verirse otomatik tekrar deneyen yardımcı fonksiyon
+async function generateWithRetry(fn: () => Promise<any>, retries = 2, delayMs = 1500) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt === retries) throw err;
+      console.warn(`Gemini deneme ${attempt + 1} başarısız, ${delayMs}ms sonra tekrar deneniyor...`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 function buildImagePrompt(subject: string, topic: string, questionText: string): string | null {
   const text = questionText;
 
@@ -315,10 +328,12 @@ D) 40
 E) 60
 [CEVAP: B] [ÇÖZÜM: 5² + 12² = 25 + 144 = 169 = 13², bu dik üçgendir. Alan = (5 × 12)/2 = 30 cm²]`;
 
-      const questionResponse = await ai.models.generateContent({
-        model: "gemini-3.5-flash-lite",
-        contents: [{ role: "user", parts: [{ text: questionPrompt }] }],
-      });
+      const questionResponse = await generateWithRetry(() =>
+        ai.models.generateContent({
+          model: "gemini-3.5-flash-lite",
+          contents: [{ role: "user", parts: [{ text: questionPrompt }] }],
+        })
+      );
 
       const questionFullText = questionResponse.candidates?.[0]?.content?.parts?.[0]?.text || "Soru üretilemedi.";
 
@@ -511,10 +526,12 @@ BÖLÜMLER (konuya göre uyarla):
 5. Sık Yapılan Hatalar
 6. Sınav Odaklı Hatırlatmalar`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash-lite",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-      });
+      const response = await generateWithRetry(() =>
+        ai.models.generateContent({
+          model: "gemini-3.5-flash-lite",
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+        })
+      );
 
       const notes = response.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
       if (!notes) {
