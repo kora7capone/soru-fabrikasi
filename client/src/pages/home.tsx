@@ -12,6 +12,9 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -22,6 +25,7 @@ import {
   Dna,
   Atom,
   Loader2,
+  ChevronLeft,
   ChevronRight,
   RotateCcw,
   Trophy,
@@ -230,22 +234,19 @@ export default function Home() {
     setShowResult(true);
   };
 
-  // Bir önceki soruya gitme fonksiyonu
   const handlePrev = () => {
     if (currentQuestionIndex > 0) {
-      const prevIndex = currentQuestionIndex - 1;
-      setCurrentQuestionIndex(prevIndex);
-      const prevQuestion = questions[prevIndex];
-      setShowResult(!!userAnswers[prevQuestion.number]);
+      const prevIdx = currentQuestionIndex - 1;
+      setCurrentQuestionIndex(prevIdx);
+      setShowResult(!!userAnswers[questions[prevIdx].number]);
     }
   };
 
   const handleNext = () => {
     if (currentQuestionIndex < questions.length - 1) {
-      const nextIndex = currentQuestionIndex + 1;
-      setCurrentQuestionIndex(nextIndex);
-      const nextQuestion = questions[nextIndex];
-      setShowResult(!!userAnswers[nextQuestion.number]);
+      const nextIdx = currentQuestionIndex + 1;
+      setCurrentQuestionIndex(nextIdx);
+      setShowResult(!!userAnswers[questions[nextIdx].number]);
     } else {
       setIsQuizFinished(true);
     }
@@ -589,7 +590,12 @@ export default function Home() {
                       prose-code:bg-zinc-800 prose-code:text-yellow-300 prose-code:px-1 prose-code:rounded
                       prose-hr:border-zinc-700"
                   >
-                    <ReactMarkdown>{lessonNotes}</ReactMarkdown>
+                    <ReactMarkdown
+                      remarkPlugins={[remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
+                    >
+                      {lessonNotes}
+                    </ReactMarkdown>
                   </div>
                 </CardCustom>
               </motion.div>
@@ -875,6 +881,8 @@ export default function Home() {
 
                   <div className="prose prose-invert prose-lg max-w-none mb-8 text-white prose-p:text-white prose-strong:text-white">
                     <ReactMarkdown
+                      remarkPlugins={[remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
                       components={{
                         p: ({ node, ...props }) => (
                           <p
@@ -938,7 +946,17 @@ export default function Home() {
                           >
                             {optionLetter}
                           </span>
-                          <span className="flex-1">{option.substring(3)}</span>
+                          <span className="flex-1">
+                            <ReactMarkdown
+                              remarkPlugins={[remarkMath]}
+                              rehypePlugins={[rehypeKatex]}
+                              components={{
+                                p: ({ node, ...props }) => <span {...props} />,
+                              }}
+                            >
+                              {option.substring(3)}
+                            </ReactMarkdown>
+                          </span>
                           {hasAnswered && isCorrect && (
                             <CheckCircle2 className="w-5 h-5 text-green-500" />
                           )}
@@ -951,7 +969,7 @@ export default function Home() {
                   </div>
 
                   <AnimatePresence>
-                    {(showResult || !!userAnswers[currentQuestion.number]) && (
+                    {showResult && (
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -975,24 +993,32 @@ export default function Home() {
                                 ? "Tebrikler, Doğru!"
                                 : `Yanlış. Doğru Cevap: ${currentQuestion.answer}`}
                             </h4>
-                            <p className="text-zinc-400 text-sm mt-1 leading-relaxed">
-                              {currentQuestion.solution}
-                            </p>
+                            <div className="text-zinc-400 text-sm mt-1 leading-relaxed">
+                              <ReactMarkdown
+                                remarkPlugins={[remarkMath]}
+                                rehypePlugins={[rehypeKatex]}
+                                components={{
+                                  p: ({ node, ...props }) => <p className="m-0" {...props} />,
+                                }}
+                              >
+                                {currentQuestion.solution || ""}
+                              </ReactMarkdown>
+                            </div>
                           </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
 
-                  {/* İleri / Geri Navigasyon Butonları */}
-                  <div className="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-zinc-800">
+                  {/* İleri / Geri Navigasyon Tuşları */}
+                  <div className="flex items-center gap-3 mt-6 pt-4 border-t border-zinc-800">
                     <Button
                       onClick={handlePrev}
                       disabled={currentQuestionIndex === 0}
                       variant="outline"
-                      className="flex-1 h-12 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 hover:text-white disabled:opacity-40 font-bold rounded-xl"
+                      className="flex-1 h-12 border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white disabled:opacity-40 font-bold rounded-xl"
                     >
-                      <ChevronRight className="mr-2 w-5 h-5 rotate-180" />
+                      <ChevronLeft className="mr-2 w-5 h-5" />
                       Geri
                     </Button>
                     <Button
